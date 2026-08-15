@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback, memo } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import "./App.css";
 
 const API_URL = "http://localhost:8000/chat";
@@ -260,7 +261,9 @@ const Bubble = memo(function Bubble({ msg, index, speakingIndex, toggleSpeak, sp
   return (
     <div className={`bubble ${msg.role}`}>
       <div className="bubble-content">
-        {msg.role === "assistant" ? <ReactMarkdown>{msg.content}</ReactMarkdown> : msg.content}
+        {msg.role === "assistant"
+          ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+          : msg.content}
         {msg.role === "assistant" && speechOutSupported && (
           <button
             type="button"
