@@ -222,7 +222,41 @@ on the database's row-return order.)
 
 ---
 
-## 8. If I had more time
+## 8. Voice interface (bonus)
+
+The brief lists voice as a bonus on top of the chat interface. Implemented
+both directions, entirely client-side in the React app — no backend changes,
+no new server dependencies. A transcribed question is sent through the same
+`/chat` endpoint as a typed one; the backend can't tell the difference.
+
+**Voice input.** The browser's native `SpeechRecognition` API transcribes
+speech to text. Chrome/Edge only — Firefox and Safari don't implement it, so
+the mic button is feature-detected and simply doesn't render there, rather
+than showing something that silently fails.
+
+Getting this reliable took more than wiring up the API:
+- Chrome's `continuous` mode is unreliable in practice — it silently ends a
+  session after a few seconds even mid-speech, with no error at all. Fixed
+  by detecting an unexpected end and seamlessly restarting a fresh session,
+  accumulating the transcript across restarts (capped, so a genuine
+  mic/permission problem fails loudly instead of looping forever).
+- There's a real startup lag between calling `.start()` and the mic actually
+  capturing audio. The UI only shows "listening" once the browser confirms
+  it's live (`onstart`), not the instant the button is clicked — otherwise
+  the first word or two got clipped before the mic was hot.
+- A silence timer (~2.5s) auto-stops and sends once the user stops talking,
+  while tolerating normal mid-sentence pauses — the browser's own built-in
+  endpointing was too aggressive and cut sentences off mid-way.
+
+**Voice output.** Assistant answers can be read aloud via the browser's
+`speechSynthesis` API — broader support than `SpeechRecognition` (works in
+Firefox/Safari too) and far simpler, with none of the reliability issues
+above. Markdown is stripped to plain, speakable text first — reading
+`**53,875**` or a raw table row aloud verbatim sounds bad.
+
+---
+
+## 9. If I had more time
 
 1. Extend to 3–5 years for a robust growth trend rather than single-year YoY.
 2. Add an **addressability factor** from BTS On-Time Performance delay-cause
