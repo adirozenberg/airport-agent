@@ -33,6 +33,16 @@ function SpeakerIcon({ active }) {
   );
 }
 
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 12H5" />
+      <path d="M12 19l-7-7 7-7" />
+    </svg>
+  );
+}
+
 // Strips Markdown down to plain, speakable text — reading "**53,875**" or a
 // raw table row aloud verbatim sounds bad, so formatting marks are removed
 // and structural characters (pipes, rules) become pauses instead of symbols.
@@ -62,7 +72,12 @@ function useVoiceOutput() {
   const [speakingIndex, setSpeakingIndex] = useState(null);
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
 
-  useEffect(() => () => supported && window.speechSynthesis.cancel(), [supported]);
+  const stop = useCallback(() => {
+    if (supported) window.speechSynthesis.cancel();
+    setSpeakingIndex(null);
+  }, [supported]);
+
+  useEffect(() => () => stop(), [stop]);
 
   // useCallback keeps this reference stable across renders not caused by
   // speakingIndex changing, so Bubble's React.memo below can actually skip
@@ -81,7 +96,7 @@ function useVoiceOutput() {
     setSpeakingIndex(index);
   }, [supported, speakingIndex]);
 
-  return { speakingIndex, toggle, supported };
+  return { speakingIndex, toggle, stop, supported };
 }
 
 // Wraps the browser's native speech-to-text so a question can be asked by
@@ -275,7 +290,20 @@ export default function App() {
 
   const { listening, toggle: toggleVoice, supported: voiceSupported } =
     useVoiceInput((transcript) => sendMessage(transcript));
-  const { speakingIndex, toggle: toggleSpeak, supported: speechOutSupported } = useVoiceOutput();
+  const { speakingIndex, toggle: toggleSpeak, stop: stopSpeaking, supported: speechOutSupported } = useVoiceOutput();
+
+  // Back to the hero screen without a page reload — also stops anything
+  // still running in the background (an in-progress recording, an answer
+  // being read aloud) rather than leaving it going after you "leave."
+  // Named (and labeled) "Back", not "New chat" — the backend keeps one
+  // shared Gemini conversation for the process lifetime, so this clears
+  // the view but doesn't actually reset what the model remembers.
+  function goBack() {
+    if (listening) toggleVoice();
+    stopSpeaking();
+    setMessages([]);
+    setInput("");
+  }
 
   async function sendMessage(text) {
     const question = (text ?? input).trim();
@@ -328,6 +356,10 @@ export default function App() {
         <>
           <header className="header">
             <h2>Airport Investment Intelligence</h2>
+            <button type="button" className="back-btn" onClick={goBack}>
+              <BackIcon />
+              Back
+            </button>
           </header>
 
           <div className="chat">
