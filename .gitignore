@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/raw/*
+# The BTS T-100 flight-segment files have no download script (no clean
+# static URL like OurAirports) and take an interactive query to obtain, so
+# they're committed directly rather than left for the reviewer to source.
+# airports.csv / runways.csv stay gitignored — download.py fetches those.
+!data/raw/t100_2024.csv
+!data/raw/t100_2025.csv
+!data/raw/t100_international_2024.csv
+!data/raw/t100_international_2025.csv
+data/warehouse/
+.ipynb_checkpoints/
+.pytest_cache/
+web-ui/node_modules/
+web-ui/dist/

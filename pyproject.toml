@@ -1,0 +1,39 @@
+[project]
+name = "airport-agent"
+version = "0.1.0"
+description = "AI agent that ranks and compares US airports for modernization investment potential"
+readme = "README.md"
+authors = [
+    { name = "adirozenberg", email = "adirozenberg3798@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.5.5",
+    "fastapi>=0.141.1",
+    "google-genai>=2.18.0",
+    "google-generativeai>=0.8.6",
+    "httpx>=0.28.1",
+    "pandas>=3.0.5",
+    "pyarrow>=25.0.1",
+    "pydantic>=2.13.4",
+    "python-dotenv>=1.2.2",
+    "uvicorn[standard]>=0.52.3",
+]
+
+[project.scripts]
+airport-agent = "airport_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "pytest>=9.1.1",
+    "ruff>=0.16.3",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
